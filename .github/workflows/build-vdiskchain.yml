@@ -1,0 +1,72 @@
+name: Build VDiskChain
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Linux artifacts
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out Ventoy build files
+        uses: actions/checkout@v4
+        with:
+          repository: ventoy/Ventoy
+          ref: master
+          path: ../
+          sparse-checkout: |
+            DOC
+            EDK2
+          sparse-checkout-cone-mode: true
+
+      - name: Check out VDiskChain
+        uses: actions/checkout@v4
+        with:
+          path: VDiskChain
+
+      - name: listdirs
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes tree
+          echo "path:"
+          pwd
+          echo "tree:"
+          tree -L 3 .
+          echo "tree(up a level):"
+          tree -L 3 ../
+
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            acpica-tools \
+            build-essential \
+            dosfstools \
+            libssl-dev \
+            liblzma-dev \
+            mtools \
+            nasm \
+            parted \
+            perl \
+            python3 \
+            python-is-python3 \
+            unzip \
+            uuid-dev \
+            wget \
+            xz-utils
+
+      - name: Build and package VDiskChain
+        run: sudo sh ./vdiskchain_build.sh
+
+      - name: Upload build package
+        uses: actions/upload-artifact@v4
+        with:
+          name: vdiskchain
+          path: vdiskchain-1.3.tar.gz
+          if-no-files-found: error
