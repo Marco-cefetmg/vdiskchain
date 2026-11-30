@@ -11,8 +11,22 @@ permissions:
 jobs:
   build:
     name: Build Linux artifacts
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
+    container:
+      image: centos:7
+      options: --privileged
     steps:
+      - name: Install checkout prerequisites
+        run: |
+          sed -i \
+          -e 's/^mirrorlist/#mirrorlist/' \
+          -e 's/^#baseurl/baseurl/' \
+          -e 's/mirror\.centos\.org/vault.centos.org/' \
+          /etc/yum.repos.d/*.repo && \
+          yum -y -q install \
+          git \
+          tar
+
       - name: Check out Ventoy build files
         uses: actions/checkout@v4
         with:
@@ -31,8 +45,12 @@ jobs:
 
       - name: listdirs
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes tree
+          sed -i \
+          -e 's/^mirrorlist/#mirrorlist/' \
+          -e 's/^#baseurl/baseurl/' \
+          -e 's/mirror\.centos\.org/vault.centos.org/' \
+          /etc/yum.repos.d/*.repo && \
+          yum -y -q install tree
           echo "path:"
           pwd
           echo "tree:"
@@ -40,26 +58,20 @@ jobs:
           echo "tree(up a level):"
           tree -L 3 ../
 
-
       - name: Install build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes \
-            acpica-tools \
-            build-essential \
-            dosfstools \
-            libssl-dev \
-            liblzma-dev \
-            mtools \
-            nasm \
-            parted \
-            perl \
-            python3 \
-            python-is-python3 \
-            unzip \
-            uuid-dev \
-            wget \
-            xz-utils
+          sed -i \
+          -e 's/^mirrorlist/#mirrorlist/' \
+          -e 's/^#baseurl/baseurl/' \
+          -e 's/mirror\.centos\.org/vault.centos.org/' \
+          /etc/yum.repos.d/*.repo && \
+          yum -y -q install \
+              libXpm net-tools bzip2 wget vim gcc gcc-c++ samba dos2unix glibc-devel glibc.i686 glibc-devel.i686 \
+              mpfr.i686 mpfr-devel.i686 rsync autogen autoconf automake libtool gettext* bison binutils \
+              flex device-mapper-devel SDL libpciaccess libusb freetype freetype-devel gnu-free-* \
+              qemu-* virt-* libvirt* \
+              vte* NetworkManager-bluetooth brlapi fuse-devel dejavu* gnu-efi* pesign shim \
+              iscsi-initiator-utils grub2-tools zip nasm acpica-tools glibc-static zlib-static xorriso lz4 squashfs-tools
 
       - name: Build and package VDiskChain
         working-directory: Ventoy/
@@ -67,7 +79,7 @@ jobs:
           cp VDiskChain/vdiskchain_build.sh .
           pwd
           tree -L 3 .
-          sudo ./vdiskchain_build.sh
+          ./vdiskchain_build.sh
 
       - name: Upload build package
         uses: actions/upload-artifact@v4
