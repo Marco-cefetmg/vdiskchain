@@ -1,5 +1,5 @@
 #!/bin/sh
-
+set -x
 VTOY_PATH=$PWD/..
 
 cilog() {
