@@ -1,6 +1,6 @@
 #!/bin/sh
 set -x
-VTOY_PATH=$PWD/..
+VTOY_PATH=$PWD
 
 cilog() {
     datestr=$(date +"%Y/%m/%d %H:%M:%S")
