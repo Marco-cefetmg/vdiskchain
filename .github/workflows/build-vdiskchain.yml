@@ -64,9 +64,7 @@ jobs:
       - name: Build and package VDiskChain
         working-directory: Ventoy/
         run: |
-          sudo mv VDiskChain/vdiskchain_build.sh ..
           tree -L 3 .
-          sudo sh ./vdiskchain_build.sh
 
       - name: Upload build package
         uses: actions/upload-artifact@v4
