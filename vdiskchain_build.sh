@@ -9,6 +9,7 @@ cilog() {
 
 LOG=$VTOY_PATH/DOC/build.log
 [ -f $LOG ] && rm -f $LOG
+LOG=/dev/stdout
 
 date +"%Y/%m/%d %H:%M:%S"
 echo downloading environment ...
