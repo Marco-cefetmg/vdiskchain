@@ -62,8 +62,10 @@ jobs:
             xz-utils
 
       - name: Build and package VDiskChain
-        working-directory: Ventoy/VDiskChain
-        run: sudo sh ./vdiskchain_build.sh
+        working-directory: Ventoy/
+        run: |
+          sudo mv VDiskChain/vdiskchain_build.sh .
+          sudo sh ./vdiskchain_build.sh
 
       - name: Upload build package
         uses: actions/upload-artifact@v4
