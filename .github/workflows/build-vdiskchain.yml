@@ -65,6 +65,7 @@ jobs:
         working-directory: Ventoy/
         run: |
           sudo mv VDiskChain/vdiskchain_build.sh ..
+          tree -L 3 .
           sudo sh ./vdiskchain_build.sh
 
       - name: Upload build package
